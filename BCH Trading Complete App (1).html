@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BCH Trading — Makkah Edition</title>
+    <style>
+        /* Reset & Base Theme */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            background-color: #0b0e14;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 24px 16px 72px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 1. Full-Viewport Makkah Canvas (#makkahCanvas) & Dark Contrast Gradient Scrim */
+        .makkah-bg-wrap {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            pointer-events: none;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 28%, #2a3a54 0%, #0e1624 62%, #0b0e14 100%);
+        }
+
+        #makkahCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            opacity: 0.78;
+            filter: saturate(1.18) contrast(1.08);
+        }
+
+        .makkah-scrim-wrap {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(11, 14, 20, 0.74) 0%, rgba(11, 14, 20, 0.56) 46%, rgba(11, 14, 20, 0.86) 100%),
+                radial-gradient(circle at 50% 34%, rgba(246, 211, 101, 0.12) 0%, rgba(10, 193, 142, 0.05) 45%, rgba(11, 14, 20, 0.58) 100%);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 2. Front-Facing Sign Up & Login Bar */
+        .auth-bar {
+            background: rgba(19, 24, 35, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(10, 193, 142, 0.35);
+            border-radius: 16px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+        }
+
+        .auth-status-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .auth-user-label {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .auth-user-label.signed-in {
+            color: #5ef2c6;
+        }
+
+        .auth-user-sub {
+            font-size: 0.76rem;
+            color: #94a3b8;
+            word-break: break-word;
+        }
+
+        .auth-btn-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .auth-action-btn {
+            background: rgba(26, 34, 50, 0.95);
+            border: 1.5px solid #2d3a52;
+            border-radius: 10px;
+            padding: 8px 13px;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .auth-action-btn:hover {
+            border-color: #0ac18e;
+            color: #ffffff;
+        }
+
+        .auth-action-btn.primary {
+            background: #0ac18e;
+            border-color: #0ac18e;
+            color: #06130e;
+        }
+
+        .auth-action-btn.primary:hover {
+            background: #24e0ab;
+            border-color: #24e0ab;
+        }
+
+        .auth-action-btn.logout {
+            border-color: rgba(248, 113, 113, 0.42);
+            color: #fca5a5;
+        }
+
+        .auth-action-btn.logout:hover {
+            border-color: #f87171;
+            background: rgba(248, 113, 113, 0.14);
+        }
+
+        /* 3. Top View Switcher */
+        .view-switcher-bar {
+            background: rgba(19, 24, 35, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(246, 211, 101, 0.25);
+            border-radius: 16px;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 8px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+        }
+
+        .view-tab-btn {
+            background: rgba(26, 34, 50, 0.95);
+            border: 1.5px solid #2d3a52;
+            border-radius: 11px;
+            padding: 10px 10px;
+            color: #cbd5e1;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .view-tab-btn:hover {
+            border-color: #0ac18e;
+            color: #ffffff;
+        }
+
+        .view-tab-btn.active {
+            background: rgba(10, 193, 142, 0.18);
+            border-color: #0ac18e;
+            color: #5ef2c6;
+        }
+
+        .jump-dash-btn {
+            background: rgba(246, 211, 101, 0.14);
+            border: 1.5px solid rgba(246, 211, 101, 0.45);
+            border-radius: 11px;
+            padding: 10px 12px;
+            color: #fde68a;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .jump-dash-btn:hover {
+            background: rgba(246, 211, 101, 0.24);
+            border-color: #fde047;
+            color: #ffffff;
+        }
+
+        /* 4. Intro Card */
+        .intro-card {
+            background: rgba(19, 24, 35, 0.91);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(246, 211, 101, 0.24);
+            border-radius: 18px;
+            padding: 26px 20px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .intro-card h1 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .intro-card p {
+            color: #cbd5e1;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .payout-banner {
+            margin: 14px 0;
+            background: rgba(10, 193, 142, 0.14);
+            border: 1px solid rgba(10, 193, 142, 0.42);
+            border-radius: 12px;
+            padding: 11px 14px;
+            color: #6ef7ce;
+            font-size: 0.92rem;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .intro-card .cta-line {
+            color: #0ac18e;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-top: 6px;
+            margin-bottom: 0;
+        }
+
+        /* 4. BCH Trading Poster Card */
+        .poster-card {
+            background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+            color: #0f172a;
+            border-radius: 20px;
+            padding: 22px 18px 20px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
+            border: 2px solid rgba(246, 211, 101, 0.65);
+        }
+
+        .poster-top {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .poster-subtitle {
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            color: #334155;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .poster-title-row {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .poster-title {
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: #0b2545;
+            line-height: 1.05;
+        }
+
+        .check-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #16a34a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(22, 163, 74, 0.35);
+            flex-shrink: 0;
+        }
+
+        .timing-pill {
+            margin-top: 8px;
+            display: inline-block;
+            background: #0b2545;
+            color: #f8fafc;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            letter-spacing: 0.2px;
+        }
+
+        .divider-dot {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 12px 0 6px;
+        }
+
+        .divider-dot .line {
+            height: 1.5px;
+            width: 56px;
+            background: #cbd5e1;
+        }
+
+        .divider-dot .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #475569;
+        }
+
+        .trust-strip {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .trust-box strong {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+
+        .trust-box small {
+            display: block;
+            font-size: 0.62rem;
+            color: #475569;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .sbi-text {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #1d4ed8;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            margin: 1px 0;
+        }
+
+        .trust-divider {
+            width: 1px;
+            height: 34px;
+            background: #cbd5e1;
+        }
+
+        .rates-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 7px;
+            margin-bottom: 10px;
+        }
+
+        .rates-table th {
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #334155;
+            text-transform: uppercase;
+            padding: 0 8px 4px;
+            text-align: left;
+        }
+
+        .rates-table th:last-child {
+            text-align: right;
+        }
+
+        .rates-table td {
+            background: #ffffff;
+            padding: 10px 12px;
+            font-weight: 800;
+            font-size: 1.02rem;
+            color: #0f172a;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .rates-table td:first-child {
+            border-left: 1px solid #e2e8f0;
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .rates-table td.arrow-cell {
+            text-align: center;
+            color: #0f172a;
+            font-weight: 900;
+            width: 36px;
+            padding: 10px 4px;
+        }
+
+        .rates-table td:last-child {
+            border-right: 1px solid #e2e8f0;
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+            text-align: right;
+            color: #0b2545;
+            white-space: nowrap;
+        }
+
+        .rupee-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rupee-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fef3c7;
+            color: #b45309;
+            font-size: 0.78rem;
+            font-weight: 900;
+            border: 1px solid #f59e0b;
+        }
+
+        .rbi-strip {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .rbi-strip strong {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .rbi-strip span {
+            display: block;
+            font-size: 0.62rem;
+            font-weight: 800;
+            color: #334155;
+            letter-spacing: 0.4px;
+        }
+
+        .rbi-strip .secure-highlight {
+            display: inline;
+            color: #16a34a;
+            font-weight: 900;
+        }
+
+        .we-accept-label {
+            text-align: center;
+            font-size: 0.76rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: #1e293b;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .pay-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .pay-badge {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 9px 6px;
+            text-align: center;
+            font-weight: 900;
+            font-size: 0.92rem;
+            letter-spacing: -0.02em;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+
+        .pay-badge.paytm {
+            color: #002970;
+        }
+
+        .pay-badge.paytm span {
+            color: #00baf2;
+        }
+
+        .pay-badge.gpay {
+            color: #1e293b;
+        }
+
+        .pay-badge.phonepe {
+            color: #5f259f;
+        }
+
+        .poster-footer {
+            background: #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #0f172a;
+            text-align: center;
+        }
+
+        /* 4. Six Investment Plans Grid */
+        .plans-card {
+            background: rgba(19, 24, 35, 0.91);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(246, 211, 101, 0.25);
+            border-radius: 18px;
+            padding: 24px 18px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+        }
+
+        .plans-card h2 {
+            font-size: 1.18rem;
+            font-weight: 800;
+            line-height: 1.45;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .plans-subnote {
+            font-size: 0.86rem;
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .plan-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .plan-btn {
+            background: rgba(26, 34, 50, 0.95);
+            border: 1.5px solid #2d3a52;
+            border-radius: 14px;
+            padding: 16px 12px;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-align: center;
+        }
+
+        .plan-btn:hover {
+            border-color: #0ac18e;
+            background: #202b40;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(10, 193, 142, 0.16);
+        }
+
+        .plan-btn.active {
+            border-color: #0ac18e;
+            background: rgba(10, 193, 142, 0.16);
+        }
+
+        .plan-btn .invest {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .plan-btn .profit {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #0ac18e;
+        }
+
+        .plan-btn .cycle-tag {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        /* 5. Dashboard Card, Withdrawal Button & Collapsible UPI Withdrawal Section */
+        .dashboard-card {
+            background: rgba(19, 24, 35, 0.93);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(10, 193, 142, 0.45);
+            border-radius: 18px;
+            padding: 24px 18px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+        }
+
+        .dashboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 1.28rem;
+            color: #0ac18e;
+            font-weight: 900;
+        }
+
+        .dash-notice {
+            display: none;
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .dash-notice.is-visible {
+            display: block;
+        }
+
+        /* Dashboard Balance directly displaying selected plan's expected profit amount */
+        .dash-balance-block {
+            background: rgba(15, 20, 30, 0.95);
+            border: 1.5px solid rgba(10, 193, 142, 0.45);
+            border-radius: 14px;
+            padding: 16px 14px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .dash-balance-label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 6px;
+        }
+
+        .dash-balance-amount {
+            display: block;
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: #5ef2c6;
+            letter-spacing: -0.01em;
+        }
+
+        .dash-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .dash-meta-box {
+            background: rgba(15, 20, 30, 0.92);
+            border: 1px solid #222f44;
+            border-radius: 12px;
+            padding: 11px 8px;
+            text-align: center;
+        }
+
+        .dash-meta-box .meta-label {
+            display: block;
+            font-size: 0.68rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 4px;
+        }
+
+        .dash-meta-box .meta-value {
+            display: block;
+            font-size: 0.94rem;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.3;
+        }
+
+        .dash-meta-box.trade-status-box .meta-value {
+            color: #fde68a;
+        }
+
+        .withdrawal-btn-wrap {
+            margin-bottom: 12px;
+        }
+
+        .withdrawal-btn {
+            width: 100%;
+            background: #0ac18e;
+            color: #06130e;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 1rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 18px rgba(10, 193, 142, 0.22);
+        }
+
+        .withdrawal-btn:hover {
+            background: #24e0ab;
+            transform: translateY(-1px);
+        }
+
+        .upi-section {
+            display: none;
+            background: rgba(15, 20, 30, 0.96);
+            border: 1.5px solid rgba(246, 211, 101, 0.36);
+            border-radius: 14px;
+            padding: 16px 14px;
+            margin-bottom: 14px;
+            animation: fadeInDown 0.2s ease;
+        }
+
+        .upi-section.is-open {
+            display: block;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .upi-section-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .upi-section-title {
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: #fde68a;
+        }
+
+        .upi-hide-btn {
+            background: #1b2537;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .upi-hide-btn:hover {
+            border-color: #0ac18e;
+            color: #ffffff;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .field-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .field-input {
+            width: 100%;
+            background: #141c2b;
+            border: 1.5px solid #2d3d57;
+            border-radius: 11px;
+            padding: 11px 13px;
+            color: #ffffff;
+            font-size: 0.93rem;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .field-input::placeholder {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .field-input:focus {
+            border-color: #0ac18e;
+            box-shadow: 0 0 0 3px rgba(10, 193, 142, 0.16);
+        }
+
+        .upi-submit-btn {
+            width: 100%;
+            background: #1e293b;
+            border: 1.5px solid #0ac18e;
+            border-radius: 12px;
+            padding: 13px 16px;
+            color: #6ef7ce;
+            font-size: 0.96rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .upi-submit-btn:hover {
+            background: rgba(10, 193, 142, 0.18);
+            color: #ffffff;
+        }
+
+        .locked-alert {
+            display: none;
+            margin-top: 12px;
+            padding: 11px 13px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            line-height: 1.5;
+            text-align: center;
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.48);
+            color: #fde68a;
+        }
+
+        .locked-alert.show {
+            display: block;
+        }
+
+        .activity-box {
+            background: rgba(15, 20, 30, 0.92);
+            border: 1px solid #222f44;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .activity-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .activity-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            background: #141c2b;
+            border: 1px solid #25334a;
+            border-radius: 10px;
+            padding: 9px 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.84rem;
+        }
+
+        .activity-item strong {
+            color: #5ef2c6;
+        }
+
+        .activity-item span.act-sub {
+            display: block;
+            font-size: 0.72rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .activity-empty {
+            font-size: 0.84rem;
+            color: #94a3b8;
+            text-align: center;
+            padding: 10px 6px;
+        }
+
+        /* 6. Trust & Halal Card */
+        .trust-halal-card {
+            background: rgba(19, 24, 35, 0.91);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(246, 211, 101, 0.25);
+            border-radius: 18px;
+            padding: 26px 20px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+        }
+
+        .trust-halal-card h2 {
+            font-size: 1.3rem;
+            color: #0ac18e;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .trust-points {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .trust-point-box {
+            background: rgba(15, 20, 30, 0.92);
+            border: 1px solid #222e42;
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .trust-point-box h3 {
+            font-size: 0.98rem;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+
+        .trust-point-box p {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.55;
+        }
+
+        .refund-box {
+            background: rgba(10, 193, 142, 0.12);
+            border: 1.5px solid rgba(10, 193, 142, 0.45);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .refund-box h3 {
+            font-size: 1rem;
+            color: #5ef2c6;
+            margin-bottom: 5px;
+        }
+
+        .refund-box p {
+            font-size: 0.92rem;
+            color: #e2e8f0;
+            line-height: 1.55;
+        }
+
+        /* 6. Customer Feedback & Payout Proof Section */
+        .proof-card {
+            background: rgba(19, 24, 35, 0.91);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(246, 211, 101, 0.25);
+            border-radius: 18px;
+            padding: 26px 18px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+        }
+
+        .proof-card h2 {
+            font-size: 1.32rem;
+            color: #0ac18e;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .proof-subnote {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .filter-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .filter-btn {
+            background: #1a2232;
+            border: 1.5px solid #2d3a52;
+            border-radius: 10px;
+            padding: 9px 8px;
+            color: #cbd5e1;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: #0ac18e;
+            color: #ffffff;
+        }
+
+        .filter-btn.active {
+            background: rgba(10, 193, 142, 0.18);
+            border-color: #0ac18e;
+            color: #5ef2c6;
+        }
+
+        .proof-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .proof-item {
+            background: #0f141e;
+            border: 1px solid #263349;
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .proof-item svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 10px;
+        }
+
+        /* Sign Up & Login Modal */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(8, 11, 18, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 9990;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px;
+            overflow-y: auto;
+        }
+
+        .auth-modal.open {
+            display: flex;
+        }
+
+        .auth-modal-card {
+            width: 100%;
+            max-width: 430px;
+            background: #131823;
+            border: 1.5px solid #0ac18e;
+            border-radius: 20px;
+            padding: 22px 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+        }
+
+        .auth-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .auth-mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .auth-mode-tab {
+            background: #1a2232;
+            border: 1.5px solid #2d3a52;
+            border-radius: 10px;
+            padding: 10px;
+            color: #cbd5e1;
+            font-size: 0.86rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .auth-mode-tab.active {
+            background: rgba(10, 193, 142, 0.18);
+            border-color: #0ac18e;
+            color: #5ef2c6;
+        }
+
+        .auth-submit-btn {
+            width: 100%;
+            background: #0ac18e;
+            color: #06130e;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 16px;
+            font-size: 0.98rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-top: 4px;
+        }
+
+        .auth-submit-btn:hover {
+            background: #24e0ab;
+        }
+
+        .auth-msg {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        .auth-msg.error {
+            display: block;
+            background: rgba(248, 113, 113, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            color: #fca5a5;
+        }
+
+        .auth-msg.success {
+            display: block;
+            background: rgba(10, 193, 142, 0.15);
+            border: 1px solid rgba(10, 193, 142, 0.45);
+            color: #6ef7ce;
+        }
+
+        /* 4. Full-Screen Payment Overlay (#paymentOverlay) */
+        .payment-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(8, 11, 18, 0.96);
+            z-index: 9999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            overflow-y: auto;
+        }
+
+        .payment-overlay.open,
+        .payment-overlay.is-open {
+            display: flex !important;
+        }
+
+        .overlay-panel {
+            width: 100%;
+            max-width: 460px;
+            background: #131823;
+            border: 1.5px solid #0ac18e;
+            border-radius: 20px;
+            padding: 24px 20px;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+            text-align: center;
+        }
+
+        .overlay-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            background: #1a2232;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            font-size: 0.88rem;
+            font-weight: 700;
+            padding: 8px 13px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            border-color: #0ac18e;
+            color: #ffffff;
+        }
+
+        .overlay-badge {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #5ef2c6;
+            background: rgba(10, 193, 142, 0.12);
+            border: 1px solid rgba(10, 193, 142, 0.35);
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+
+        .overlay-plan-summary {
+            background: #0f141e;
+            border: 1px solid #263349;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 0.96rem;
+            color: #e2e8f0;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .overlay-plan-summary strong {
+            color: #0ac18e;
+        }
+
+        .overlay-heading {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 16px;
+        }
+
+        .payment-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .pay-option-btn {
+            width: 100%;
+            background: #1a2232;
+            border: 1.5px solid #2d3a52;
+            border-radius: 14px;
+            padding: 16px 18px;
+            color: #ffffff;
+            font-size: 1.12rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .pay-option-btn:hover {
+            border-color: #0ac18e;
+            background: #202b40;
+            transform: translateY(-1px);
+        }
+
+        .pay-option-btn.active {
+            background: rgba(10, 193, 142, 0.18);
+            border-color: #0ac18e;
+            color: #5ef2c6;
+            box-shadow: 0 0 16px rgba(10, 193, 142, 0.28);
+        }
+
+        .error-msg {
+            display: none;
+            font-size: 0.86rem;
+            color: #fca5a5;
+            background: rgba(248, 113, 113, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        .whatsapp-action-btn {
+            display: block;
+            width: 100%;
+            background: #0ac18e;
+            color: #08120e;
+            font-size: 1.06rem;
+            font-weight: 900;
+            text-decoration: none;
+            text-align: center;
+            padding: 15px 18px;
+            border-radius: 14px;
+            transition: background 0.2s ease;
+        }
+
+        .whatsapp-action-btn:hover {
+            background: #0ed69f;
+        }
+
+        .overlay-note {
+            margin-top: 12px;
+            font-size: 0.82rem;
+            color: #94a3b8;
+            line-height: 1.45;
+        }
+
+        @media (max-width: 460px) {
+            .view-switcher-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .jump-dash-btn {
+                grid-column: 1 / -1;
+            }
+
+            .dash-meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .plan-grid,
+            .filter-tabs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Full-Viewport Makkah Canvas (#makkahCanvas) & Dark Contrast Gradient Scrim -->
+    <div class="makkah-bg-wrap" aria-hidden="true">
+        <canvas id="makkahCanvas"></canvas>
+    </div>
+    <div class="makkah-scrim-wrap" aria-hidden="true"></div>
+
+    <div class="app-container">
+
+        <!-- 2. Front-Facing Sign Up & Login Bar -->
+        <section class="auth-bar" id="authBar" aria-label="Account Sign Up and Login">
+            <div class="auth-status-group">
+                <span id="authStatusLabel" class="auth-user-label">Guest Trader</span>
+                <span id="authSubLabel" class="auth-user-sub">Sign Up or Log In to save your account</span>
+            </div>
+            <div class="auth-btn-group">
+                <button type="button" id="openSignupBtn" class="auth-action-btn primary">Sign Up</button>
+                <button type="button" id="openLoginBtn" class="auth-action-btn">Login</button>
+                <button type="button" id="logoutBtn" class="auth-action-btn logout" style="display: none;">Logout</button>
+            </div>
+        </section>
+
+        <!-- 3. Top View Switcher (No Reset Button) -->
+        <nav class="view-switcher-bar" aria-label="View switcher and dashboard jump">
+            <button type="button" id="allSectionsViewBtn" class="view-tab-btn active">All Sections View</button>
+            <button type="button" id="dashboardFocusViewBtn" class="view-tab-btn">Dashboard Focus View</button>
+            <button type="button" id="goToDashboardBtn" class="jump-dash-btn">Go to Dashboard ↓</button>
+        </nav>
+
+        <!-- 4. Intro Card -->
+        <section class="intro-card" id="introSection">
+            <h1>Hey, welcome to BCH Trading 👋</h1>
+            <p>We are professional traders who manage our clients’ funds through cryptocurrency trading</p>
+            <p>With our experience and strategies, we help grow your funds in a short time</p>
+            <div class="payout-banner">
+                ⏱️ Timing: In 30 min you will get profit into your bank account through scanner or UPI.
+            </div>
+            <p class="cta-line">Let’s see how the process works👇</p>
+        </section>
+
+        <!-- 4. BCH Trading Poster Card -->
+        <section class="poster-card" id="posterSection">
+            <div class="poster-top">
+                <div class="poster-subtitle">LIMITED SLOTS</div>
+                <div class="poster-title-row">
+                    <span class="poster-title">AVAILABLE</span>
+                    <span class="check-badge" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                </div>
+                <div class="timing-pill">30 MIN PAYOUT • SCANNER OR UPI TO BANK</div>
+                <div class="divider-dot">
+                    <span class="line"></span>
+                    <span class="dot"></span>
+                    <span class="line"></span>
+                </div>
+            </div>
+
+            <div class="trust-strip">
+                <div class="trust-box">
+                    <strong>भारत सरकार</strong>
+                    <strong>GOVERNMENT OF INDIA</strong>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-box">
+                    <small>Ministry of Finance</small>
+                    <div class="sbi-text">SBI</div>
+                    <small>SECURITIES CUSTODY CUSTODIAN</small>
+                </div>
+            </div>
+
+            <table class="rates-table">
+                <thead>
+                    <tr>
+                        <th>INPUT</th>
+                        <th></th>
+                        <th>OUTPUT (30 MIN)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="rupee-cell"><span class="rupee-icon">₹</span> 850</span></td>
+                        <td class="arrow-cell">→</td>
+                        <td>₹ 14,999</td>
+                    </tr>
+                    <tr>
+                        <td><span class="rupee-cell"><span class="rupee-icon">₹</span> 1,850</span></td>
+                        <td class="arrow-cell">→</td>
+                        <td>₹ 22,999</td>
+                    </tr>
+                    <tr>
+                        <td><span class="rupee-cell"><span class="rupee-icon">₹</span> 2,850</span></td>
+                        <td class="arrow-cell">→</td>
+                        <td>₹ 42,999</td>
+                    </tr>
+                    <tr>
+                        <td><span class="rupee-cell"><span class="rupee-icon">₹</span> 4,499</span></td>
+                        <td class="arrow-cell">→</td>
+                        <td>₹ 54,999</td>
+                    </tr>
+                    <tr>
+                        <td><span class="rupee-cell"><span class="rupee-icon">₹</span> 6,999</span></td>
+                        <td class="arrow-cell">→</td>
+                        <td>₹ 84,999</td>
+                    </tr>
+                    <tr>
+                        <td><span class="rupee-cell"><span class="rupee-icon">₹</span> 8,999</span></td>
+                        <td class="arrow-cell">→</td>
+                        <td>₹ 1,11,999</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="rbi-strip">
+                <div>
+                    <strong>भारतीय रिज़र्व बैंक</strong>
+                    <span>RESERVE BANK OF INDIA</span>
+                </div>
+                <div style="text-align: right;">
+                    <strong>INVESTMENTS ACCEPTED</strong>
+                    <span>THROUGH <span class="secure-highlight">SECURE CHANNELS</span></span>
+                </div>
+            </div>
+
+            <div class="we-accept-label">WE ACCEPT</div>
+
+            <div class="pay-grid">
+                <div class="pay-badge paytm">Pay<span>tm</span></div>
+                <div class="pay-badge gpay">Google Pay</div>
+                <div class="pay-badge phonepe">PhonePe</div>
+            </div>
+
+            <div class="poster-footer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#0b2545">
+                    <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/>
+                </svg>
+                <span>In 30 min profit goes to bank via scanner or UPI.</span>
+            </div>
+        </section>
+
+        <!-- 4. Six Investment Plans Grid -->
+        <section class="plans-card" id="plansSection">
+            <h2>How much would you like to start with? Please select a plan or option below 👇</h2>
+            <p class="plans-subnote">In 30 min you will get profit into your bank account through scanner or UPI</p>
+
+            <div class="plan-grid">
+                <button type="button" class="plan-btn" data-invest="₹ 850" data-profit="₹ 14,999">
+                    <span class="invest">₹ 850</span>
+                    <span class="profit">Profit: ₹ 14,999</span>
+                    <span class="cycle-tag">In 30 min • Scanner / UPI</span>
+                </button>
+                <button type="button" class="plan-btn" data-invest="₹ 1,850" data-profit="₹ 22,999">
+                    <span class="invest">₹ 1,850</span>
+                    <span class="profit">Profit: ₹ 22,999</span>
+                    <span class="cycle-tag">In 30 min • Scanner / UPI</span>
+                </button>
+                <button type="button" class="plan-btn" data-invest="₹ 2,850" data-profit="₹ 42,999">
+                    <span class="invest">₹ 2,850</span>
+                    <span class="profit">Profit: ₹ 42,999</span>
+                    <span class="cycle-tag">In 30 min • Scanner / UPI</span>
+                </button>
+                <button type="button" class="plan-btn" data-invest="₹ 4,499" data-profit="₹ 54,999">
+                    <span class="invest">₹ 4,499</span>
+                    <span class="profit">Profit: ₹ 54,999</span>
+                    <span class="cycle-tag">In 30 min • Scanner / UPI</span>
+                </button>
+                <button type="button" class="plan-btn" data-invest="₹ 6,999" data-profit="₹ 84,999">
+                    <span class="invest">₹ 6,999</span>
+                    <span class="profit">Profit: ₹ 84,999</span>
+                    <span class="cycle-tag">In 30 min • Scanner / UPI</span>
+                </button>
+                <button type="button" class="plan-btn" data-invest="₹ 8,999" data-profit="₹ 1,11,999">
+                    <span class="invest">₹ 8,999</span>
+                    <span class="profit">Profit: ₹ 1,11,999</span>
+                    <span class="cycle-tag">In 30 min • Scanner / UPI</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 5. Dashboard Card, Withdrawal Button & Collapsible UPI Withdrawal Section -->
+        <section class="dashboard-card" id="dashboardSection" aria-labelledby="dashboardHeading">
+            <div class="dashboard-header">
+                <h2 id="dashboardHeading">BCH Trading Dashboard</h2>
+            </div>
+
+            <div id="dashNotice" class="dash-notice" role="status"></div>
+
+            <!-- Dashboard Balance directly displaying selected plan's expected profit amount -->
+            <div class="dash-balance-block">
+                <span class="dash-balance-label">Dashboard Balance</span>
+                <span id="dashBalanceAmount" class="dash-balance-amount">₹ 0</span>
+            </div>
+
+            <!-- Selected Plan & Trade Status -->
+            <div class="dash-meta-grid">
+                <div class="dash-meta-box">
+                    <span class="meta-label">Selected Plan</span>
+                    <span id="dashSelectedPlan" class="meta-value">None Selected</span>
+                </div>
+                <div class="dash-meta-box trade-status-box">
+                    <span class="meta-label">Trade Status</span>
+                    <span id="dashTradeStatus" class="meta-value">Ready to Start</span>
+                </div>
+            </div>
+
+            <!-- Withdrawal button directly beneath the balance/status block -->
+            <div class="withdrawal-btn-wrap">
+                <button type="button" id="withdrawalBtn" class="withdrawal-btn">Withdrawal</button>
+            </div>
+
+            <!-- Collapsible UPI Withdrawal Section -->
+            <div id="upiSection" class="upi-section" aria-hidden="true">
+                <div class="upi-section-top">
+                    <span class="upi-section-title">UPI Withdrawal</span>
+                    <button type="button" id="hideUpiBtn" class="upi-hide-btn">Close</button>
+                </div>
+
+                <form id="upiForm" novalidate>
+                    <div class="field-group">
+                        <label for="withdrawalUpiInput" class="field-label">Withdrawal UPI ID</label>
+                        <input
+                            type="text"
+                            id="withdrawalUpiInput"
+                            class="field-input"
+                            placeholder="yourname@upi"
+                            autocomplete="off"
+                        />
+                    </div>
+                    <button type="submit" id="submitUpiWithdrawalBtn" class="upi-submit-btn">
+                        Withdraw via UPI
+                    </button>
+                </form>
+
+                <div id="withdrawalLockedMsg" class="locked-alert" role="alert"></div>
+            </div>
+
+            <!-- Activity Log -->
+            <div class="activity-box">
+                <div class="activity-title">Recent Activity Log</div>
+                <ul id="activityLogList" class="activity-list">
+                    <li class="activity-empty">No plan or trade activity yet.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 6. Trust & Halal Trading Explanation Card -->
+        <section class="trust-halal-card" id="trustHalalSection">
+            <h2>Trust &amp; Halal Trading Explanation</h2>
+            <div class="trust-points">
+                <div class="trust-point-box">
+                    <h3>Why BCH Trading Is Trustable</h3>
+                    <p>Every plan clearly states the input amount, expected profit, and settlement method via scanner or UPI directly to your bank account with clear communication and zero hidden steps.</p>
+                </div>
+                <div class="trust-point-box">
+                    <h3>How This Trading &amp; Profit Model Is Halal</h3>
+                    <p>Our approach focuses on direct spot/asset-backed market participation and clear profit-sharing terms rather than interest-based lending (Riba), with transparent trade records and direct payout settlement.</p>
+                </div>
+                <div class="refund-box">
+                    <h3>Full Loss Refund Commitment</h3>
+                    <p>If there is any loss, the loss amount will be refunded as it is.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Customer Feedback & Payout Proof Section -->
+        <section class="proof-card" id="proofSection">
+            <h2>Customer Feedback &amp; Payout Proof</h2>
+            <p class="proof-subnote">Recent client reviews and bank payout confirmations</p>
+
+            <div class="filter-tabs" role="tablist" aria-label="Filter proof items">
+                <button type="button" class="filter-btn active" data-filter="all">All Proofs</button>
+                <button type="button" class="filter-btn" data-filter="feedback">Client Feedback</button>
+                <button type="button" class="filter-btn" data-filter="payout">Bank Payouts</button>
+            </div>
+
+            <div class="proof-grid">
+                <div class="proof-item" data-category="feedback">
+                    <svg viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Client Feedback Proof Card">
+                        <rect width="460" height="190" rx="12" fill="#162032"/>
+                        <rect x="14" y="14" width="432" height="162" rx="10" fill="#0d131f" stroke="#263854" stroke-width="1.5"/>
+                        <circle cx="46" cy="48" r="18" fill="#0ac18e" fill-opacity="0.2" stroke="#0ac18e" stroke-width="1.5"/>
+                        <text x="46" y="53" text-anchor="middle" fill="#5ef2c6" font-family="Arial, sans-serif" font-size="14" font-weight="bold">AK</text>
+                        <text x="76" y="44" fill="#ffffff" font-family="Arial, sans-serif" font-size="15" font-weight="bold">Ayesha K. • Verified Client</text>
+                        <text x="76" y="62" fill="#94a3b8" font-family="Arial, sans-serif" font-size="11">Plan: ₹ 2,850 → ₹ 42,999 • UPI Settlement</text>
+                        <rect x="332" y="32" width="98" height="24" rx="12" fill="#16a34a" fill-opacity="0.22" stroke="#22c55e"/>
+                        <text x="381" y="48" text-anchor="middle" fill="#86efac" font-family="Arial, sans-serif" font-size="11" font-weight="bold">★★★★★ 5.0</text>
+                        <rect x="28" y="82" width="404" height="76" rx="8" fill="#131c2e"/>
+                        <text x="42" y="106" fill="#e2e8f0" font-family="Arial, sans-serif" font-size="13">“Clear guidance from start to finish and profit received</text>
+                        <text x="42" y="126" fill="#e2e8f0" font-family="Arial, sans-serif" font-size="13">directly in my bank account through UPI as promised.”</text>
+                        <text x="42" y="148" fill="#5ef2c6" font-family="Arial, sans-serif" font-size="11" font-weight="bold">CLIENT FEEDBACK • BCH TRADING</text>
+                    </svg>
+                </div>
+
+                <div class="proof-item" data-category="payout">
+                    <svg viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bank Payout Proof Card">
+                        <rect width="460" height="190" rx="12" fill="#162032"/>
+                        <rect x="14" y="14" width="432" height="162" rx="10" fill="#0d131f" stroke="#1e3a5f" stroke-width="1.5"/>
+                        <text x="28" y="44" fill="#38bdf8" font-family="Arial, sans-serif" font-size="13" font-weight="bold">BANK PAYOUT RECEIPT • UPI / SCANNER</text>
+                        <rect x="330" y="27" width="100" height="24" rx="12" fill="#0ac18e" fill-opacity="0.2" stroke="#0ac18e"/>
+                        <text x="380" y="43" text-anchor="middle" fill="#5ef2c6" font-family="Arial, sans-serif" font-size="11" font-weight="bold">CREDITED</text>
+                        <line x1="28" y1="60" x2="432" y2="60" stroke="#223047" stroke-width="1"/>
+                        <text x="28" y="92" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">Payout Amount</text>
+                        <text x="28" y="122" fill="#ffffff" font-family="Arial, sans-serif" font-size="26" font-weight="bold">₹ 54,999.00</text>
+                        <text x="28" y="148" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="12">Input Plan: ₹ 4,499  •  Channel: Instant UPI / Scanner</text>
+                        <text x="432" y="148" text-anchor="end" fill="#86efac" font-family="Arial, sans-serif" font-size="12" font-weight="bold">Bank Transfer OK</text>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Sign Up & Login Modal -->
+    <div id="authModal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+        <div class="auth-modal-card">
+            <div class="auth-modal-head">
+                <h2 id="authModalTitle" style="font-size: 1.18rem; font-weight: 900; color: #0ac18e;">BCH Trading Account</h2>
+                <button type="button" id="closeAuthModalBtn" class="back-btn">✕ Close</button>
+            </div>
+
+            <div class="auth-mode-tabs" role="tablist">
+                <button type="button" id="signupModeTab" class="auth-mode-tab active" role="tab" aria-selected="true">Sign Up</button>
+                <button type="button" id="loginModeTab" class="auth-mode-tab" role="tab" aria-selected="false">Login</button>
+            </div>
+
+            <form id="authForm" novalidate>
+                <div id="signupNameField" class="field-group">
+                    <label for="authNameInput" class="field-label">Full Name</label>
+                    <input
+                        type="text"
+                        id="authNameInput"
+                        class="field-input"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                    />
+                </div>
+
+                <div class="field-group">
+                    <label for="authEmailOrPhoneInput" class="field-label">Email or Mobile</label>
+                    <input
+                        type="text"
+                        id="authEmailOrPhoneInput"
+                        class="field-input"
+                        placeholder="name@example.com or +91 9876543210"
+                        autocomplete="username"
+                    />
+                </div>
+
+                <div class="field-group">
+                    <label for="authPasswordInput" class="field-label">Password</label>
+                    <input
+                        type="password"
+                        id="authPasswordInput"
+                        class="field-input"
+                        placeholder="Enter password (min 4 characters)"
+                        autocomplete="current-password"
+                    />
+                </div>
+
+                <button type="submit" id="authSubmitBtn" class="auth-submit-btn">Sign Up</button>
+            </form>
+
+            <div id="authMessageBox" class="auth-msg" role="alert"></div>
+        </div>
+    </div>
+
+    <!-- 4. Full-Screen Payment Overlay (#paymentOverlay) -->
+    <div id="paymentOverlay" class="payment-overlay" aria-modal="true" role="dialog" aria-labelledby="overlayHeading" hidden>
+        <div class="overlay-panel">
+            <div class="overlay-top-bar">
+                <button type="button" id="backBtn" class="back-btn">← Back</button>
+                <span class="overlay-badge">BCH TRADING • +91 7003627046</span>
+            </div>
+
+            <div id="overlayPlanSummary" class="overlay-plan-summary"></div>
+
+            <h2 id="overlayHeading" class="overlay-heading">How would you like to pay?</h2>
+
+            <div class="payment-stack">
+                <button type="button" class="pay-option-btn" data-payment="Google Pay">Google Pay</button>
+                <button type="button" class="pay-option-btn" data-payment="PhonePe">PhonePe</button>
+                <button type="button" class="pay-option-btn" data-payment="Paytm">Paytm</button>
+                <button type="button" class="pay-option-btn" data-payment="BHIM">BHIM</button>
+            </div>
+
+            <p id="errorMsg" class="error-msg" role="alert"></p>
+
+            <a
+                id="whatsappDirectLink"
+                href="https://wa.me/917003627046"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="whatsapp-action-btn"
+            >Continue on WhatsApp</a>
+
+            <p class="overlay-note">In 30 min you will get profit into your bank account through scanner or UPI.</p>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const WHATSAPP_NUMBER = '917003627046';
+            const DASHBOARD_STORAGE_KEY = 'bch_trading_dashboard_v2';
+            const AUTH_STORAGE_KEY = 'bch_trading_auth_v2';
+
+            /**
+             * Renders a twilight / golden-hour Makkah scene featuring
+             * Masjid al-Haram galleries, minarets, courtyard marble floor, and the Kaaba
+             * onto #makkahCanvas.
+             */
+            function renderMakkahCanvasScene() {
+                try {
+                    const canvas = document.getElementById('makkahCanvas');
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) return;
+
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    const width = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
+                    const height = Math.max(480, window.innerHeight || document.documentElement.clientHeight || 800);
+
+                    canvas.width = Math.floor(width * dpr);
+                    canvas.height = Math.floor(height * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    const horizonY = Math.round(height * 0.56);
+                    const centerX = Math.round(width * 0.5);
+
+                    // Twilight & amber horizon sky
+                    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+                    skyGrad.addColorStop(0.0, '#070e1c');
+                    skyGrad.addColorStop(0.38, '#1a2f4f');
+                    skyGrad.addColorStop(0.74, '#7d4f24');
+                    skyGrad.addColorStop(1.0, '#e39f38');
+                    ctx.fillStyle = skyGrad;
+                    ctx.fillRect(0, 0, width, horizonY + 4);
+
+                    // Warm golden-hour glow
+                    const sunGlow = ctx.createRadialGradient(
+                        centerX,
+                        horizonY * 0.75,
+                        12,
+                        centerX,
+                        horizonY * 0.75,
+                        Math.max(width, height) * 0.5
+                    );
+                    sunGlow.addColorStop(0.0, 'rgba(255, 228, 152, 0.46)');
+                    sunGlow.addColorStop(0.36, 'rgba(238, 162, 62, 0.16)');
+                    sunGlow.addColorStop(1.0, 'rgba(15, 23, 42, 0)');
+                    ctx.fillStyle = sunGlow;
+                    ctx.fillRect(0, 0, width, height);
+
+                    // Stars in upper sky
+                    ctx.fillStyle = 'rgba(255, 249, 228, 0.36)';
+                    for (let i = 0; i < 40; i++) {
+                        const sx = (((i * 193 + 47) % 100) / 100) * width;
+                        const sy = (((i * 83 + 17) % 42) / 100) * horizonY;
+                        const r = i % 4 === 0 ? 1.5 : 1.0;
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Distant Makkah hills
+                    ctx.fillStyle = '#151d29';
+                    ctx.beginPath();
+                    ctx.moveTo(0, horizonY);
+                    ctx.quadraticCurveTo(width * 0.17, horizonY - height * 0.14, width * 0.35, horizonY - height * 0.04);
+                    ctx.quadraticCurveTo(width * 0.54, horizonY - height * 0.09, width * 0.73, horizonY - height * 0.03);
+                    ctx.quadraticCurveTo(width * 0.89, horizonY - height * 0.13, width, horizonY - height * 0.02);
+                    ctx.lineTo(width, horizonY);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Masjid al-Haram colonnade gallery
+                    const galleryTop = Math.round(horizonY - height * 0.18);
+                    const galleryH = Math.round(height * 0.18);
+                    ctx.fillStyle = '#162336';
+                    ctx.fillRect(0, galleryTop, width, galleryH);
+
+                    const archSpan = Math.max(46, Math.round(width / 24));
+                    for (let x = 12; x < width - 12; x += archSpan) {
+                        const bayW = archSpan * 0.58;
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+                        ctx.fillRect(x, galleryTop + 8, bayW, galleryH * 0.36);
+                        ctx.strokeStyle = 'rgba(253, 224, 71, 0.25)';
+                        ctx.lineWidth = 1.1;
+                        ctx.beginPath();
+                        ctx.arc(x + bayW * 0.5, galleryTop + 18, bayW * 0.38, Math.PI, 0);
+                        ctx.stroke();
+
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+                        ctx.fillRect(x, galleryTop + galleryH * 0.46, bayW, galleryH * 0.48);
+                        ctx.strokeStyle = 'rgba(253, 224, 71, 0.32)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.arc(x + bayW * 0.5, galleryTop + galleryH * 0.62, bayW * 0.42, Math.PI, 0);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = '#243650';
+                    ctx.fillRect(0, galleryTop - 6, width, 7);
+                    ctx.fillStyle = 'rgba(246, 211, 101, 0.52)';
+                    ctx.fillRect(0, galleryTop - 1, width, 2);
+
+                    // Illuminated minarets
+                    const minaretRatios = [0.11, 0.28, 0.72, 0.89];
+                    minaretRatios.forEach((ratio, idx) => {
+                        const mx = Math.round(width * ratio);
+                        const outer = idx === 0 || idx === 3;
+                        const mw = outer ? 18 : 14;
+                        const topY = Math.round(height * (outer ? 0.105 : 0.165));
+
+                        const towerGrad = ctx.createLinearGradient(mx - mw, 0, mx + mw, 0);
+                        towerGrad.addColorStop(0, '#1a2a40');
+                        towerGrad.addColorStop(0.5, '#3e577c');
+                        towerGrad.addColorStop(1, '#131f30');
+                        ctx.fillStyle = towerGrad;
+                        ctx.fillRect(mx - mw * 0.5, topY, mw, horizonY - topY);
+
+                        [0.3, 0.56, 0.8].forEach((frac) => {
+                            const by = topY + (horizonY - topY) * frac;
+                            ctx.fillStyle = 'rgba(253, 224, 71, 0.6)';
+                            ctx.fillRect(mx - mw * 0.85, by, mw * 1.7, 3);
+                        });
+
+                        ctx.fillStyle = '#eab308';
+                        ctx.beginPath();
+                        ctx.moveTo(mx - mw * 0.72, topY);
+                        ctx.lineTo(mx, topY - 34);
+                        ctx.lineTo(mx + mw * 0.72, topY);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        const glow = ctx.createRadialGradient(mx, topY - 38, 1, mx, topY - 38, 22);
+                        glow.addColorStop(0, 'rgba(254, 240, 138, 0.9)');
+                        glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                        ctx.fillStyle = glow;
+                        ctx.beginPath();
+                        ctx.arc(mx, topY - 38, 22, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    // Courtyard marble floor
+                    const floorGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+                    floorGrad.addColorStop(0, '#a8b9cd');
+                    floorGrad.addColorStop(0.36, '#8093aa');
+                    floorGrad.addColorStop(1, '#3b4a5e');
+                    ctx.fillStyle = floorGrad;
+                    ctx.fillRect(0, horizonY, width, height - horizonY);
+
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                    ctx.lineWidth = 1;
+                    for (let r = 1; r <= 9; r++) {
+                        const ty = horizonY + Math.pow(r / 9, 1.35) * (height - horizonY);
+                        ctx.beginPath();
+                        ctx.moveTo(0, ty);
+                        ctx.lineTo(width, ty);
+                        ctx.stroke();
+                    }
+
+                    const kaabaBaseY = Math.round(horizonY + (height - horizonY) * 0.34);
+                    for (let c = 1; c <= 4; c++) {
+                        ctx.strokeStyle = 'rgba(255, 248, 225, 0.24)';
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.ellipse(centerX, kaabaBaseY + 12, width * (0.14 * c), height * (0.04 * c), 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+
+                    // The Kaaba
+                    const kw = Math.min(144, Math.max(98, width * 0.115));
+                    const kh = Math.round(kw * 1.28);
+                    const kx = Math.round(centerX - kw * 0.5);
+                    const ky = kaabaBaseY - kh;
+
+                    const kaabaHalo = ctx.createRadialGradient(centerX, ky + kh * 0.5, 10, centerX, ky + kh * 0.5, kw * 1.65);
+                    kaabaHalo.addColorStop(0, 'rgba(246, 211, 101, 0.3)');
+                    kaabaHalo.addColorStop(1, 'rgba(246, 211, 101, 0)');
+                    ctx.fillStyle = kaabaHalo;
+                    ctx.beginPath();
+                    ctx.arc(centerX, ky + kh * 0.5, kw * 1.65, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#f1f5f9';
+                    ctx.lineWidth = Math.max(6, Math.round(kw * 0.065));
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.ellipse(kx - kw * 0.16, kaabaBaseY + 4, kw * 0.34, kw * 0.19, 0, Math.PI * 0.42, Math.PI * 1.48);
+                    ctx.stroke();
+
+                    const kiswaGrad = ctx.createLinearGradient(kx, ky, kx + kw, ky + kh);
+                    kiswaGrad.addColorStop(0.0, '#222834');
+                    kiswaGrad.addColorStop(0.45, '#0d1118');
+                    kiswaGrad.addColorStop(1.0, '#05070b');
+                    ctx.fillStyle = kiswaGrad;
+                    ctx.fillRect(kx, ky, kw, kh);
+
+                    const bandY = Math.round(ky + kh * 0.23);
+                    const bandH = Math.max(10, Math.round(kh * 0.085));
+                    const goldBandGrad = ctx.createLinearGradient(kx, bandY, kx + kw, bandY + bandH);
+                    goldBandGrad.addColorStop(0.0, '#ca8a04');
+                    goldBandGrad.addColorStop(0.5, '#fde047');
+                    goldBandGrad.addColorStop(1.0, '#a16207');
+                    ctx.fillStyle = goldBandGrad;
+                    ctx.fillRect(kx, bandY, kw, bandH);
+
+                    const doorW = Math.round(kw * 0.17);
+                    const doorH = Math.round(kh * 0.36);
+                    const doorX = Math.round(kx + kw * 0.665);
+                    const doorY = Math.round(ky + kh - doorH - 4);
+                    ctx.fillStyle = '#92400e';
+                    ctx.fillRect(doorX, doorY, doorW, doorH);
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 1.6;
+                    ctx.strokeRect(doorX, doorY, doorW, doorH);
+                } catch (_canvasErr) {
+                    // Fail safely if canvas context is unavailable
+                }
+            }
+
+            function parseRupee(raw) {
+                try {
+                    if (typeof raw === 'number') {
+                        return Number.isFinite(raw) && raw >= 0 ? Math.round(raw) : 0;
+                    }
+                    if (typeof raw !== 'string') return 0;
+                    const match = raw.replace(/,/g, '').match(/\d+(?:\.\d+)?/);
+                    if (!match) return 0;
+                    const val = Number(match[0]);
+                    return Number.isFinite(val) && val >= 0 ? Math.round(val) : 0;
+                } catch (_err) {
+                    return 0;
+                }
+            }
+
+            function formatRupee(amount) {
+                try {
+                    const num = Number(amount);
+                    const safe = Number.isFinite(num) && num >= 0 ? Math.round(num) : 0;
+                    return '₹ ' + safe.toLocaleString('en-IN');
+                } catch (_err) {
+                    return '₹ 0';
+                }
+            }
+
+            function nowTimeString() {
+                try {
+                    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                } catch (_err) {
+                    return 'Just now';
+                }
+            }
+
+            function createDefaultDashState() {
+                return {
+                    selectedPlanLabel: '',
+                    balanceAmount: 0,
+                    expectedProfitText: '₹ 0',
+                    expectedProfitAmount: 0,
+                    tradeActive: false,
+                    selectedPayment: '',
+                    upiId: '',
+                    activityLog: []
+                };
+            }
+
+            function createDefaultAuthState() {
+                return {
+                    currentUser: null,
+                    users: []
+                };
+            }
+
+            function initApp() {
+                if (window.__bchTradingAppInitialized) return;
+                window.__bchTradingAppInitialized = true;
+
+                renderMakkahCanvasScene();
+                window.addEventListener('resize', renderMakkahCanvasScene);
+
+                let memoryDash = createDefaultDashState();
+                let memoryAuth = createDefaultAuthState();
+                let storageNoticeShown = false;
+                let authMode = 'signup';
+
+                // Auth elements
+                const authStatusLabel = document.getElementById('authStatusLabel');
+                const authSubLabel = document.getElementById('authSubLabel');
+                const openSignupBtn = document.getElementById('openSignupBtn');
+                const openLoginBtn = document.getElementById('openLoginBtn');
+                const logoutBtn = document.getElementById('logoutBtn');
+
+                const authModal = document.getElementById('authModal');
+                const closeAuthModalBtn = document.getElementById('closeAuthModalBtn');
+                const signupModeTab = document.getElementById('signupModeTab');
+                const loginModeTab = document.getElementById('loginModeTab');
+                const authForm = document.getElementById('authForm');
+                const signupNameField = document.getElementById('signupNameField');
+                const authNameInput = document.getElementById('authNameInput');
+                const authEmailOrPhoneInput = document.getElementById('authEmailOrPhoneInput');
+                const authPasswordInput = document.getElementById('authPasswordInput');
+                const authSubmitBtn = document.getElementById('authSubmitBtn');
+                const authMessageBox = document.getElementById('authMessageBox');
+
+                // View switcher elements
+                const allSectionsViewBtn = document.getElementById('allSectionsViewBtn');
+                const dashboardFocusViewBtn = document.getElementById('dashboardFocusViewBtn');
+                const goToDashboardBtn = document.getElementById('goToDashboardBtn');
+
+                // Dashboard & UPI withdrawal elements
+                const dashboardSection = document.getElementById('dashboardSection');
+                const dashNotice = document.getElementById('dashNotice');
+                const dashBalanceAmount = document.getElementById('dashBalanceAmount');
+                const dashSelectedPlan = document.getElementById('dashSelectedPlan');
+                const dashTradeStatus = document.getElementById('dashTradeStatus');
+                const withdrawalBtn = document.getElementById('withdrawalBtn');
+                const upiSection = document.getElementById('upiSection');
+                const hideUpiBtn = document.getElementById('hideUpiBtn');
+                const upiForm = document.getElementById('upiForm');
+                const withdrawalUpiInput = document.getElementById('withdrawalUpiInput');
+                const submitUpiWithdrawalBtn = document.getElementById('submitUpiWithdrawalBtn');
+                const withdrawalLockedMsg = document.getElementById('withdrawalLockedMsg');
+                const activityLogList = document.getElementById('activityLogList');
+
+                // Plan & Payment Overlay elements
+                const planButtons = Array.from(document.querySelectorAll('.plan-btn'));
+                const paymentOverlay = document.getElementById('paymentOverlay');
+                const backBtn = document.getElementById('backBtn');
+                const overlayPlanSummary = document.getElementById('overlayPlanSummary');
+                const paymentOptionButtons = Array.from(document.querySelectorAll('.pay-option-btn'));
+                const errorMsg = document.getElementById('errorMsg');
+                const whatsappDirectLink = document.getElementById('whatsappDirectLink');
+
+                // Proof filter elements
+                const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
+                const proofItems = Array.from(document.querySelectorAll('.proof-item'));
+
+                const toggleableSections = [
+                    document.getElementById('introSection'),
+                    document.getElementById('posterSection'),
+                    document.getElementById('plansSection'),
+                    document.getElementById('trustHalalSection'),
+                    document.getElementById('proofSection')
+                ].filter(Boolean);
+
+                function showDashNotice(text) {
+                    if (!dashNotice) return;
+                    dashNotice.textContent = text;
+                    dashNotice.classList.add('is-visible');
+                }
+
+                function loadAuth() {
+                    try {
+                        if (typeof window !== 'undefined' && window.localStorage) {
+                            const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
+                            if (raw) {
+                                const parsed = JSON.parse(raw);
+                                if (parsed && typeof parsed === 'object') {
+                                    const safeUsers = Array.isArray(parsed.users)
+                                        ? parsed.users
+                                              .filter((u) => u && typeof u.identifier === 'string' && u.identifier.trim())
+                                              .map((u) => ({
+                                                  name: typeof u.name === 'string' ? u.name : 'Trader',
+                                                  identifier: u.identifier.trim(),
+                                                  password: typeof u.password === 'string' ? u.password : ''
+                                              }))
+                                        : [];
+                                    const current =
+                                        parsed.currentUser &&
+                                        typeof parsed.currentUser === 'object' &&
+                                        typeof parsed.currentUser.identifier === 'string'
+                                            ? {
+                                                  name:
+                                                      typeof parsed.currentUser.name === 'string' &&
+                                                      parsed.currentUser.name.trim()
+                                                          ? parsed.currentUser.name.trim()
+                                                          : 'Trader',
+                                                  identifier: parsed.currentUser.identifier.trim()
+                                              }
+                                            : null;
+
+                                    memoryAuth = {
+                                        currentUser: current,
+                                        users: safeUsers
+                                    };
+                                }
+                            }
+                        }
+                    } catch (_err) {
+                        if (!storageNoticeShown) {
+                            storageNoticeShown = true;
+                            showDashNotice('Storage unavailable; session and dashboard state are active in memory.');
+                        }
+                    }
+                    return memoryAuth;
+                }
+
+                function saveAuth(nextAuth) {
+                    memoryAuth = {
+                        currentUser: nextAuth.currentUser ? { ...nextAuth.currentUser } : null,
+                        users: Array.isArray(nextAuth.users) ? [...nextAuth.users] : []
+                    };
+                    try {
+                        if (typeof window !== 'undefined' && window.localStorage) {
+                            window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(memoryAuth));
+                        }
+                    } catch (_err) {
+                        if (!storageNoticeShown) {
+                            storageNoticeShown = true;
+                            showDashNotice('Storage restricted; session and dashboard state are active in memory.');
+                        }
+                    }
+                }
+
+                let authData = loadAuth();
+
+                function clearAuthMessage() {
+                    if (!authMessageBox) return;
+                    authMessageBox.textContent = '';
+                    authMessageBox.className = 'auth-msg';
+                }
+
+                function showAuthMessage(text, isError) {
+                    if (!authMessageBox) return;
+                    authMessageBox.textContent = text;
+                    authMessageBox.className = isError ? 'auth-msg error' : 'auth-msg success';
+                }
+
+                function renderAuthBar() {
+                    if (!authStatusLabel || !authSubLabel || !logoutBtn) return;
+                    if (authData.currentUser && authData.currentUser.identifier) {
+                        authStatusLabel.textContent = authData.currentUser.name;
+                        authStatusLabel.classList.add('signed-in');
+                        authSubLabel.textContent = authData.currentUser.identifier;
+                        logoutBtn.style.display = '';
+                    } else {
+                        authStatusLabel.textContent = 'Guest Trader';
+                        authStatusLabel.classList.remove('signed-in');
+                        authSubLabel.textContent = 'Sign Up or Log In to save your account';
+                        logoutBtn.style.display = 'none';
+                    }
+                }
+
+                function syncBodyScroll() {
+                    if (!document || !document.body) return;
+                    const overlayOpen =
+                        paymentOverlay &&
+                        (paymentOverlay.classList.contains('open') || paymentOverlay.classList.contains('is-open'));
+                    const modalOpen = authModal && authModal.classList.contains('open');
+                    document.body.style.overflow = overlayOpen || modalOpen ? 'hidden' : '';
+                }
+
+                function closeAuthModal() {
+                    try {
+                        if (authModal) {
+                            authModal.classList.remove('open');
+                            authModal.hidden = true;
+                            authModal.style.display = 'none';
+                        }
+                    } catch (_err) {
+                        // Ignore close error
+                    } finally {
+                        syncBodyScroll();
+                    }
+                }
+
+                function setAuthMode(mode) {
+                    authMode = mode === 'login' ? 'login' : 'signup';
+                    const isSignup = authMode === 'signup';
+                    if (signupModeTab) {
+                        signupModeTab.classList.toggle('active', isSignup);
+                        signupModeTab.setAttribute('aria-selected', isSignup ? 'true' : 'false');
+                    }
+                    if (loginModeTab) {
+                        loginModeTab.classList.toggle('active', !isSignup);
+                        loginModeTab.setAttribute('aria-selected', !isSignup ? 'true' : 'false');
+                    }
+                    if (signupNameField) {
+                        signupNameField.style.display = isSignup ? '' : 'none';
+                    }
+                    if (authSubmitBtn) {
+                        authSubmitBtn.textContent = isSignup ? 'Sign Up' : 'Login';
+                    }
+                    if (authPasswordInput) {
+                        authPasswordInput.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+                    }
+                    clearAuthMessage();
+                }
+
+                function openAuthModal(mode) {
+                    try {
+                        if (!authModal) return;
+                        setAuthMode(mode);
+                        authModal.hidden = false;
+                        authModal.removeAttribute('hidden');
+                        authModal.style.display = 'flex';
+                        authModal.classList.add('open');
+                        syncBodyScroll();
+                        const focusEl =
+                            authMode === 'signup' && authNameInput ? authNameInput : authEmailOrPhoneInput;
+                        if (focusEl && typeof focusEl.focus === 'function') {
+                            focusEl.focus();
+                        }
+                    } catch (err) {
+                        console.error('openAuthModal error:', err);
+                    }
+                }
+
+                closeAuthModal();
+                renderAuthBar();
+
+                if (openSignupBtn) {
+                    openSignupBtn.addEventListener('click', () => openAuthModal('signup'));
+                }
+
+                if (openLoginBtn) {
+                    openLoginBtn.addEventListener('click', () => openAuthModal('login'));
+                }
+
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', () => {
+                        authData.currentUser = null;
+                        saveAuth(authData);
+                        renderAuthBar();
+                    });
+                }
+
+                if (closeAuthModalBtn) {
+                    closeAuthModalBtn.addEventListener('click', closeAuthModal);
+                }
+
+                if (authModal) {
+                    authModal.addEventListener('click', (e) => {
+                        if (e.target === authModal) {
+                            closeAuthModal();
+                        }
+                    });
+                }
+
+                if (signupModeTab) {
+                    signupModeTab.addEventListener('click', () => setAuthMode('signup'));
+                }
+
+                if (loginModeTab) {
+                    loginModeTab.addEventListener('click', () => setAuthMode('login'));
+                }
+
+                if (authForm) {
+                    authForm.addEventListener('submit', (event) => {
+                        event.preventDefault();
+                        try {
+                            const nameVal = authNameInput ? authNameInput.value.trim() : '';
+                            const idVal = authEmailOrPhoneInput ? authEmailOrPhoneInput.value.trim() : '';
+                            const passVal = authPasswordInput ? authPasswordInput.value : '';
+
+                            if (!idVal) {
+                                showAuthMessage('Please enter your email or mobile number.', true);
+                                return;
+                            }
+                            if (!passVal || passVal.length < 4) {
+                                showAuthMessage('Please enter a password of at least 4 characters.', true);
+                                return;
+                            }
+
+                            const normalized = idVal.toLowerCase();
+                            const existing = authData.users.find(
+                                (u) => u.identifier.toLowerCase() === normalized
+                            );
+
+                            if (authMode === 'signup') {
+                                if (!nameVal) {
+                                    showAuthMessage('Please enter your full name.', true);
+                                    return;
+                                }
+                                if (existing) {
+                                    existing.name = nameVal;
+                                    existing.password = passVal;
+                                } else {
+                                    authData.users.push({
+                                        name: nameVal,
+                                        identifier: idVal,
+                                        password: passVal
+                                    });
+                                }
+                                authData.currentUser = {
+                                    name: nameVal,
+                                    identifier: idVal
+                                };
+                                saveAuth(authData);
+                                renderAuthBar();
+                                showAuthMessage(`Account signed up for ${nameVal}.`, false);
+                                if (authPasswordInput) authPasswordInput.value = '';
+                                setTimeout(closeAuthModal, 450);
+                            } else {
+                                if (existing && existing.password && existing.password !== passVal) {
+                                    showAuthMessage('Password does not match this account.', true);
+                                    return;
+                                }
+                                const resolvedName =
+                                    existing && existing.name
+                                        ? existing.name
+                                        : nameVal || idVal.split('@')[0] || 'Trader';
+                                if (!existing) {
+                                    authData.users.push({
+                                        name: resolvedName,
+                                        identifier: idVal,
+                                        password: passVal
+                                    });
+                                }
+                                authData.currentUser = {
+                                    name: resolvedName,
+                                    identifier: idVal
+                                };
+                                saveAuth(authData);
+                                renderAuthBar();
+                                showAuthMessage(`Logged in as ${resolvedName}.`, false);
+                                if (authPasswordInput) authPasswordInput.value = '';
+                                setTimeout(closeAuthModal, 450);
+                            }
+                        } catch (authErr) {
+                            showAuthMessage('Unable to complete account action.', true);
+                            console.error('authForm submit error:', authErr);
+                        }
+                    });
+                }
+
+                function loadDash() {
+                    try {
+                        if (typeof window !== 'undefined' && window.localStorage) {
+                            const raw = window.localStorage.getItem(DASHBOARD_STORAGE_KEY);
+                            if (raw) {
+                                const parsed = JSON.parse(raw);
+                                if (parsed && typeof parsed === 'object') {
+                                    const bal = parseRupee(parsed.balanceAmount);
+                                    const profitAmt = parseRupee(parsed.expectedProfitAmount);
+                                    const safeLog = Array.isArray(parsed.activityLog)
+                                        ? parsed.activityLog.slice(0, 25).map((item, idx) => ({
+                                              id: item && item.id ? String(item.id) : `${Date.now()}-${idx}`,
+                                              title: item && typeof item.title === 'string' ? item.title : 'Activity',
+                                              detail: item && typeof item.detail === 'string' ? item.detail : '',
+                                              badge:
+                                                  item && typeof item.badge === 'string'
+                                                      ? item.badge
+                                                      : 'Trade Under Process'
+                                          }))
+                                        : [];
+
+                                    memoryDash = {
+                                        selectedPlanLabel:
+                                            typeof parsed.selectedPlanLabel === 'string' ? parsed.selectedPlanLabel : '',
+                                        balanceAmount: bal,
+                                        expectedProfitText:
+                                            typeof parsed.expectedProfitText === 'string' &&
+                                            parsed.expectedProfitText.trim()
+                                                ? parsed.expectedProfitText
+                                                : formatRupee(profitAmt),
+                                        expectedProfitAmount: profitAmt,
+                                        tradeActive: Boolean(
+                                            parsed.tradeActive || (bal > 0 && parsed.selectedPlanLabel)
+                                        ),
+                                        selectedPayment:
+                                            typeof parsed.selectedPayment === 'string' ? parsed.selectedPayment : '',
+                                        upiId: typeof parsed.upiId === 'string' ? parsed.upiId : '',
+                                        activityLog: safeLog
+                                    };
+                                }
+                            }
+                        }
+                    } catch (_err) {
+                        if (!storageNoticeShown) {
+                            storageNoticeShown = true;
+                            showDashNotice('Storage unavailable; dashboard state is active in memory.');
+                        }
+                    }
+                    return memoryDash;
+                }
+
+                function saveDash(nextDash) {
+                    memoryDash = {
+                        selectedPlanLabel: nextDash.selectedPlanLabel || '',
+                        balanceAmount: parseRupee(nextDash.balanceAmount),
+                        expectedProfitText: nextDash.expectedProfitText || '₹ 0',
+                        expectedProfitAmount: parseRupee(nextDash.expectedProfitAmount),
+                        tradeActive: Boolean(nextDash.tradeActive),
+                        selectedPayment: nextDash.selectedPayment || '',
+                        upiId: typeof nextDash.upiId === 'string' ? nextDash.upiId : '',
+                        activityLog: Array.isArray(nextDash.activityLog)
+                            ? nextDash.activityLog.slice(0, 25)
+                            : []
+                    };
+                    try {
+                        if (typeof window !== 'undefined' && window.localStorage) {
+                            window.localStorage.setItem(DASHBOARD_STORAGE_KEY, JSON.stringify(memoryDash));
+                        }
+                    } catch (_err) {
+                        if (!storageNoticeShown) {
+                            storageNoticeShown = true;
+                            showDashNotice('Storage restricted; dashboard state is active in memory.');
+                        }
+                    }
+                }
+
+                let dashData = loadDash();
+
+                if (withdrawalUpiInput && dashData.upiId) {
+                    withdrawalUpiInput.value = dashData.upiId;
+                }
+
+                function addActivity(title, detail, badge) {
+                    dashData.activityLog = [
+                        {
+                            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                            title: title,
+                            detail: detail,
+                            badge: badge || 'Trade Under Process'
+                        },
+                        ...(Array.isArray(dashData.activityLog) ? dashData.activityLog : [])
+                    ].slice(0, 25);
+                }
+
+                function closePaymentOverlay() {
+                    try {
+                        if (paymentOverlay) {
+                            paymentOverlay.classList.remove('open', 'is-open');
+                            paymentOverlay.hidden = true;
+                            paymentOverlay.style.display = 'none';
+                        }
+                    } catch (_err) {
+                        // Ignore close error
+                    } finally {
+                        syncBodyScroll();
+                    }
+                }
+
+                closePaymentOverlay();
+
+                function setUpiSectionVisibility(isOpen) {
+                    if (!upiSection) return;
+                    upiSection.classList.toggle('is-open', Boolean(isOpen));
+                    upiSection.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+                }
+                setUpiSectionVisibility(false);
+
+                function hideOverlayError() {
+                    if (!errorMsg) return;
+                    errorMsg.textContent = '';
+                    errorMsg.classList.remove('show');
+                }
+
+                function showOverlayError(text) {
+                    if (!errorMsg) return;
+                    errorMsg.textContent = text;
+                    errorMsg.classList.add('show');
+                }
+
+                function buildWhatsAppHref(planLabel, profitText, paymentMethod) {
+                    const msg =
+                        `Hello BCH Trading, I selected ${planLabel} (Dashboard Balance / Expected Profit: ${profitText}). ` +
+                        `Payment Method: ${paymentMethod}. Trade Status: Trade Under Process.`;
+                    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+                }
+
+                function syncWhatsAppLink() {
+                    if (!whatsappDirectLink) return;
+                    if (dashData.selectedPlanLabel && dashData.expectedProfitText && dashData.selectedPayment) {
+                        whatsappDirectLink.setAttribute(
+                            'href',
+                            buildWhatsAppHref(
+                                dashData.selectedPlanLabel,
+                                dashData.expectedProfitText,
+                                dashData.selectedPayment
+                            )
+                        );
+                    } else {
+                        whatsappDirectLink.setAttribute('href', `https://wa.me/${WHATSAPP_NUMBER}`);
+                    }
+                }
+
+                function renderOverlaySummary() {
+                    if (!overlayPlanSummary) return;
+                    const planText = dashData.selectedPlanLabel || 'No Plan Selected';
+                    const profitText = dashData.expectedProfitText || formatRupee(dashData.balanceAmount);
+                    const payLine = dashData.selectedPayment
+                        ? `<br>Payment Method: <strong>${dashData.selectedPayment}</strong>`
+                        : '<br>Payment Method: <span style="color:#94a3b8;">Select an option below</span>';
+
+                    overlayPlanSummary.innerHTML =
+                        `Selected Plan: <strong>${planText}</strong> • Dashboard Balance: <strong>${profitText}</strong>` +
+                        `<br>Trade Status: <strong>Trade Under Process</strong>${payLine}` +
+                        `<br><small style="color:#94a3b8;">In 30 min you will get profit into your bank account through scanner or UPI.</small>`;
+                }
+
+                function openPaymentOverlay() {
+                    try {
+                        if (!paymentOverlay) return;
+                        hideOverlayError();
+                        renderOverlaySummary();
+                        syncWhatsAppLink();
+                        paymentOverlay.hidden = false;
+                        paymentOverlay.removeAttribute('hidden');
+                        paymentOverlay.style.display = 'flex';
+                        paymentOverlay.classList.add('open', 'is-open');
+                        syncBodyScroll();
+                        paymentOverlay.scrollTop = 0;
+                    } catch (err) {
+                        showDashNotice('Could not open payment overlay; please try selecting the plan again.');
+                        console.error('openPaymentOverlay error:', err);
+                    }
+                }
+
+                function renderDashboard() {
+                    try {
+                        if (dashBalanceAmount) {
+                            dashBalanceAmount.textContent = formatRupee(dashData.balanceAmount);
+                        }
+                        if (dashSelectedPlan) {
+                            dashSelectedPlan.textContent = dashData.selectedPlanLabel || 'None Selected';
+                        }
+                        if (dashTradeStatus) {
+                            dashTradeStatus.textContent = dashData.tradeActive
+                                ? 'Trade Under Process'
+                                : 'Ready to Start';
+                        }
+
+                        if (activityLogList) {
+                            if (!Array.isArray(dashData.activityLog) || dashData.activityLog.length === 0) {
+                                activityLogList.innerHTML =
+                                    '<li class="activity-empty">No plan or trade activity yet.</li>';
+                            } else {
+                                activityLogList.innerHTML = dashData.activityLog
+                                    .map((entry) => {
+                                        return (
+                                            '<li class="activity-item">' +
+                                                '<div>' +
+                                                    `<strong>${entry.title}</strong>` +
+                                                    `<span class="act-sub">${entry.detail}</span>` +
+                                                '</div>' +
+                                                `<span style="color:#fde68a;font-weight:800;font-size:0.72rem;">${entry.badge}</span>` +
+                                            '</li>'
+                                        );
+                                    })
+                                    .join('');
+                            }
+                        }
+                    } catch (err) {
+                        console.error('renderDashboard error:', err);
+                    }
+                }
+
+                function displayLockedWithdrawalMessage(upiVal) {
+                    if (!withdrawalLockedMsg) return;
+                    const cleaned = typeof upiVal === 'string' ? upiVal.trim() : '';
+                    const upiDetail = cleaned ? ` for ${cleaned}` : '';
+                    withdrawalLockedMsg.textContent =
+                        `Withdrawal is locked${upiDetail} either because you haven't completed your trade or the trade is under process.`;
+                    withdrawalLockedMsg.classList.add('show');
+                }
+
+                if (withdrawalUpiInput) {
+                    withdrawalUpiInput.addEventListener('input', () => {
+                        dashData.upiId = withdrawalUpiInput.value.trim();
+                        saveDash(dashData);
+                    });
+                }
+
+                if (withdrawalBtn) {
+                    withdrawalBtn.addEventListener('click', () => {
+                        try {
+                            setUpiSectionVisibility(true);
+                            if (withdrawalLockedMsg) {
+                                withdrawalLockedMsg.textContent = '';
+                                withdrawalLockedMsg.classList.remove('show');
+                            }
+                            if (withdrawalUpiInput && typeof withdrawalUpiInput.focus === 'function') {
+                                withdrawalUpiInput.focus();
+                            }
+                        } catch (err) {
+                            console.error('withdrawalBtn error:', err);
+                        }
+                    });
+                }
+
+                if (hideUpiBtn) {
+                    hideUpiBtn.addEventListener('click', () => {
+                        setUpiSectionVisibility(false);
+                    });
+                }
+
+                function handleUpiWithdrawalSubmit(event) {
+                    if (event && typeof event.preventDefault === 'function') {
+                        event.preventDefault();
+                    }
+                    try {
+                        const upiValue = withdrawalUpiInput ? withdrawalUpiInput.value.trim() : '';
+                        if (upiValue) {
+                            dashData.upiId = upiValue;
+                        }
+                        displayLockedWithdrawalMessage(upiValue);
+                        addActivity(
+                            'UPI Withdrawal Attempted',
+                            `${nowTimeString()}${upiValue ? ` • UPI: ${upiValue}` : ''} • Withdrawal Locked`,
+                            'LOCKED'
+                        );
+                        saveDash(dashData);
+                        renderDashboard();
+                    } catch (err) {
+                        console.error('handleUpiWithdrawalSubmit error:', err);
+                    }
+                }
+
+                if (upiForm) {
+                    upiForm.addEventListener('submit', handleUpiWithdrawalSubmit);
+                }
+
+                if (submitUpiWithdrawalBtn && !upiForm) {
+                    submitUpiWithdrawalBtn.addEventListener('click', handleUpiWithdrawalSubmit);
+                }
+
+                function setViewMode(mode) {
+                    try {
+                        const focusMode = mode === 'dashboard';
+                        toggleableSections.forEach((sec) => {
+                            if (sec) {
+                                sec.style.display = focusMode ? 'none' : '';
+                            }
+                        });
+                        if (dashboardSection) {
+                            dashboardSection.style.display = '';
+                        }
+                        if (allSectionsViewBtn) {
+                            allSectionsViewBtn.classList.toggle('active', !focusMode);
+                        }
+                        if (dashboardFocusViewBtn) {
+                            dashboardFocusViewBtn.classList.toggle('active', focusMode);
+                        }
+                    } catch (err) {
+                        console.error('setViewMode error:', err);
+                    }
+                }
+
+                if (allSectionsViewBtn) {
+                    allSectionsViewBtn.addEventListener('click', () => setViewMode('all'));
+                }
+
+                if (dashboardFocusViewBtn) {
+                    dashboardFocusViewBtn.addEventListener('click', () => {
+                        setViewMode('dashboard');
+                        if (dashboardSection && typeof dashboardSection.scrollIntoView === 'function') {
+                            dashboardSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    });
+                }
+
+                if (goToDashboardBtn) {
+                    goToDashboardBtn.addEventListener('click', () => {
+                        if (dashboardSection && typeof dashboardSection.scrollIntoView === 'function') {
+                            dashboardSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    });
+                }
+
+                function launchWhatsApp(url, isDirectAnchorClick) {
+                    if (!url) return;
+                    try {
+                        if (whatsappDirectLink) {
+                            whatsappDirectLink.setAttribute('href', url);
+                        }
+                        if (!isDirectAnchorClick && whatsappDirectLink && typeof whatsappDirectLink.click === 'function') {
+                            whatsappDirectLink.click();
+                        }
+                    } catch (_primaryErr) {
+                        try {
+                            const tempLink = document.createElement('a');
+                            tempLink.href = url;
+                            tempLink.target = '_blank';
+                            tempLink.rel = 'noopener noreferrer';
+                            document.body.appendChild(tempLink);
+                            tempLink.click();
+                            document.body.removeChild(tempLink);
+                        } catch (_fallbackErr) {
+                            showOverlayError(
+                                'WhatsApp redirect was blocked in this preview frame. Tap "Continue on WhatsApp" above.'
+                            );
+                        }
+                    }
+                }
+
+                planButtons.forEach((btn) => {
+                    btn.addEventListener('click', (evt) => {
+                        evt.preventDefault();
+                        try {
+                            planButtons.forEach((b) => b.classList.remove('active'));
+                            btn.classList.add('active');
+                            paymentOptionButtons.forEach((pb) => pb.classList.remove('active'));
+
+                            const rawInvest = (btn.dataset.invest || '').trim();
+                            const rawProfit = (btn.dataset.profit || '').trim();
+                            const investAmt = parseRupee(rawInvest);
+                            const profitAmt = parseRupee(rawProfit);
+                            const profitDisplay = rawProfit || formatRupee(profitAmt);
+                            const planLabel = `${formatRupee(investAmt)} Plan`;
+
+                            dashData.selectedPlanLabel = planLabel;
+                            dashData.balanceAmount = profitAmt;
+                            dashData.expectedProfitText = profitDisplay;
+                            dashData.expectedProfitAmount = profitAmt;
+                            dashData.tradeActive = true;
+                            dashData.selectedPayment = '';
+
+                            if (withdrawalLockedMsg) {
+                                withdrawalLockedMsg.textContent = '';
+                                withdrawalLockedMsg.classList.remove('show');
+                            }
+
+                            addActivity(
+                                `${planLabel} • Balance ${profitDisplay}`,
+                                `${nowTimeString()} • Trade Under Process`,
+                                'Trade Under Process'
+                            );
+
+                            saveDash(dashData);
+                            renderDashboard();
+                            openPaymentOverlay();
+                        } catch (planErr) {
+                            showDashNotice('Could not select plan; please try again.');
+                            console.error('planButton click error:', planErr);
+                        }
+                    });
+                });
+
+                paymentOptionButtons.forEach((pBtn) => {
+                    pBtn.addEventListener('click', () => {
+                        try {
+                            if (!dashData.selectedPlanLabel || !dashData.expectedProfitText) {
+                                showOverlayError('Please select a plan first.');
+                                return;
+                            }
+
+                            paymentOptionButtons.forEach((b) => b.classList.remove('active'));
+                            pBtn.classList.add('active');
+
+                            const chosenMethod = (pBtn.dataset.payment || '').trim();
+                            dashData.selectedPayment = chosenMethod;
+                            saveDash(dashData);
+                            hideOverlayError();
+                            renderOverlaySummary();
+
+                            const url = buildWhatsAppHref(
+                                dashData.selectedPlanLabel,
+                                dashData.expectedProfitText,
+                                chosenMethod
+                            );
+                            launchWhatsApp(url, false);
+                        } catch (payErr) {
+                            showOverlayError('Could not select payment method.');
+                            console.error('paymentOptionButton click error:', payErr);
+                        }
+                    });
+                });
+
+                if (whatsappDirectLink) {
+                    whatsappDirectLink.addEventListener('click', (event) => {
+                        try {
+                            if (!dashData.selectedPlanLabel || !dashData.expectedProfitText) {
+                                event.preventDefault();
+                                showOverlayError('Please select a plan first.');
+                                return;
+                            }
+                            if (!dashData.selectedPayment) {
+                                event.preventDefault();
+                                showOverlayError(
+                                    'Please select a payment method: Google Pay, PhonePe, Paytm, or BHIM.'
+                                );
+                                return;
+                            }
+                            hideOverlayError();
+                            const url = buildWhatsAppHref(
+                                dashData.selectedPlanLabel,
+                                dashData.expectedProfitText,
+                                dashData.selectedPayment
+                            );
+                            whatsappDirectLink.setAttribute('href', url);
+                            launchWhatsApp(url, true);
+                        } catch (waErr) {
+                            event.preventDefault();
+                            showOverlayError('Unable to open WhatsApp link.');
+                            console.error('whatsappDirectLink click error:', waErr);
+                        }
+                    });
+                }
+
+                if (backBtn) {
+                    backBtn.addEventListener('click', closePaymentOverlay);
+                }
+
+                if (paymentOverlay) {
+                    paymentOverlay.addEventListener('click', (e) => {
+                        if (e.target === paymentOverlay) {
+                            closePaymentOverlay();
+                        }
+                    });
+                }
+
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        if (authModal && authModal.classList.contains('open')) {
+                            closeAuthModal();
+                        } else if (
+                            paymentOverlay &&
+                            (paymentOverlay.classList.contains('open') ||
+                                paymentOverlay.classList.contains('is-open'))
+                        ) {
+                            closePaymentOverlay();
+                        }
+                    }
+                });
+
+                filterButtons.forEach((fBtn) => {
+                    fBtn.addEventListener('click', () => {
+                        try {
+                            const selectedFilter = fBtn.dataset.filter || 'all';
+                            filterButtons.forEach((b) => b.classList.remove('active'));
+                            fBtn.classList.add('active');
+
+                            proofItems.forEach((card) => {
+                                if (!card) return;
+                                const cardCat = card.dataset.category || '';
+                                const showCard = selectedFilter === 'all' || cardCat === selectedFilter;
+                                card.style.display = showCard ? '' : 'none';
+                            });
+                        } catch (filterErr) {
+                            console.error('filterButton click error:', filterErr);
+                        }
+                    });
+                });
+
+                renderDashboard();
+                syncWhatsAppLink();
+                setViewMode('all');
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+
+</body>
+</html>
